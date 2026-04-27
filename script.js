@@ -1,12 +1,12 @@
 /* ===========================================================
    BMM — Eignungstest
-   Likert-Skala 1–5, 7 Fragen, Live-Score, Auswertung & Breakdown
+   Likert-Skala 1–5, 7 Fragen, Live-Score, Auswertung
    =========================================================== */
 
 (() => {
   "use strict";
 
-  // ---- Fragenkatalog (Quelle: Anforderung Robert Butscher) ----
+  // ---- Fragenkatalog ----
   const QUESTIONS = [
     {
       id: "q1",
@@ -53,15 +53,12 @@
     "Trifft voll und ganz zu"
   ];
 
-  // ---- Auswertungsstufen ----
-  // 7 Fragen × 5 = 35 max; Mindest-Touch: alle 7 berührt (Default 3 = 21).
-  // Wir bewerten erst, wenn der Nutzer mindestens 1× alle Slider berührt hat
-  // ODER explizit "Auswerten" klickt.
+  // ---- Auswertungsstufen (Score max = 35) ----
   const TIERS = [
     {
       min: 30,
       headline: "Sehr gutes Match — der BMM passt hervorragend zu dir.",
-      text: "Deine Antworten zeigen ein klares Profil aus Kreativität, betriebs­wirtschaftlichem Interesse, Team- und Projektorientierung sowie Offenheit für Technik und Internationalität. Genau das ist die Mischung, auf die der Bachelor Medien­management ausgelegt ist."
+      text: "Deine Antworten zeigen ein klares Profil aus Kreativität, betriebswirtschaftlichem Interesse, Team- und Projektorientierung sowie Offenheit für Technik und Internationalität. Genau diese Mischung legt der Bachelor Medienmanagement an."
     },
     {
       min: 23,
@@ -71,12 +68,12 @@
     {
       min: 16,
       headline: "Bedingt geeignet — schau noch genauer hin.",
-      text: "In einigen Dimensionen passt dein Profil zum Studiengang, in anderen weniger. Das ist kein Ausschluss­kriterium — überlege, in welchen Bereichen du wachsen möchtest und wie wichtig dir die schwächer bewerteten Aspekte (z. B. Technik, Recht oder Englisch) im späteren Berufsalltag wären."
+      text: "In einigen Dimensionen passt dein Profil zum Studiengang, in anderen weniger. Das ist kein Ausschlusskriterium — überlege, in welchen Bereichen du wachsen möchtest und wie wichtig dir die schwächer bewerteten Aspekte (z. B. Technik, Recht oder Englisch) im späteren Berufsalltag wären."
     },
     {
       min: 0,
       headline: "Vermutlich kein optimales Match.",
-      text: "Deine Antworten weichen in mehreren zentralen Dimensionen vom Profil des BMM ab. Das heißt nicht, dass das Studium nicht möglich ist — aber andere Studiengänge der THWS Business School (z. B. BWL, Marken- und Medienmanagement im Master, oder ein eher technischer Studiengang) könnten besser zu dir passen. Sprich gern mit der Studien­beratung."
+      text: "Deine Antworten weichen in mehreren zentralen Dimensionen vom Profil des BMM ab. Das heißt nicht, dass das Studium nicht möglich ist — aber andere Studiengänge der THWS Business School könnten besser zu dir passen. Sprich gern mit der Studienberatung."
     }
   ];
 
@@ -177,8 +174,6 @@
 
       range.addEventListener("input",  () => update(true));
       range.addEventListener("change", () => update(true));
-      // Tastatursteuerung wird via "input" abgedeckt
-      // initial styling
       update(false);
     });
   }
@@ -190,7 +185,7 @@
     const max     = QUESTIONS.length * 5;
 
     $progressCount.textContent = `${touched}\u00A0/\u00A0${QUESTIONS.length} beantwortet`;
-    $progressScore.textContent = `Score: ${score}\u00A0/\u00A0${max}`;
+    $progressScore.textContent = `Score ${score}\u00A0/\u00A0${max}`;
     $progressFill.style.width  = (touched / QUESTIONS.length * 100) + "%";
 
     $evalBtn.disabled = touched < QUESTIONS.length;
@@ -200,7 +195,6 @@
 
   // ---- Auswertung ----
   function evaluate() {
-    // Falls der Nutzer ohne Berührung "Auswerten" klickt: alle als "touched" werten.
     state.forEach((s, i) => {
       if (!s.touched) {
         s.touched = true;
@@ -226,13 +220,12 @@
       li.innerHTML = `
         <span class="dim-row__name">${q.cat}</span>
         <span class="dim-row__bar"><span style="width:${pct}%"></span></span>
-        <span class="dim-row__val">${v}<span style="opacity:.5">/5</span></span>
+        <span class="dim-row__val">${v}<span style="opacity:.5;font-weight:300">/5</span></span>
       `;
       $dimList.appendChild(li);
     });
 
     $result.hidden = false;
-    // Smooth scroll into view
     requestAnimationFrame(() => {
       $result.scrollIntoView({ behavior: "smooth", block: "start" });
     });
@@ -268,7 +261,6 @@
     });
     $restartBtn.addEventListener("click", resetQuiz);
 
-    // Form submit (Enter) -> evaluate
     $form.addEventListener("submit", (e) => {
       e.preventDefault();
       evaluate();
