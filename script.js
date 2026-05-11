@@ -1,47 +1,77 @@
-/* ===========================================================
-   BMM — Eignungstest
-   Likert-Skala 1–5, 7 Fragen, Live-Score, Auswertung
-   =========================================================== */
+/* =====================================================================
+   BMM — Bachelor Medienmanagement THWS
+   Script — Eignungstest & UI-Interaktionen
+   =====================================================================
+   - Mobile-Navigation (Burger)
+   - Eignungstest: 7 Likert-Fragen (1-5)
+   - Live-Progress, Validierung (alle Fragen aktiv)
+   - Score-Auswertung (0-35), 4 Stufen
+   - Breakdown nach Dimensionen
+   ===================================================================== */
 
-(() => {
+(function () {
   "use strict";
 
-  // ---- Fragenkatalog ----
+  // ----------------------------------------------------------------
+  // 1) MOBILE NAVIGATION
+  // ----------------------------------------------------------------
+  const burger = document.querySelector(".nav__burger");
+  const mobileNav = document.getElementById("mobile-nav");
+
+  if (burger && mobileNav) {
+    burger.addEventListener("click", () => {
+      const open = mobileNav.dataset.open === "true";
+      mobileNav.dataset.open = open ? "false" : "true";
+      mobileNav.hidden = open;
+      burger.setAttribute("aria-expanded", open ? "false" : "true");
+    });
+    mobileNav.querySelectorAll("a").forEach(a => {
+      a.addEventListener("click", () => {
+        mobileNav.dataset.open = "false";
+        mobileNav.hidden = true;
+        burger.setAttribute("aria-expanded", "false");
+      });
+    });
+  }
+
+  // ----------------------------------------------------------------
+  // 2) EIGNUNGSTEST — Konfiguration
+  // ----------------------------------------------------------------
   const QUESTIONS = [
     {
-      id: "q1",
-      cat: "Interdisziplinäres Interesse",
-      text: "Ich möchte Medien nicht nur kreativ gestalten, sondern interessiere mich auch dafür, wie sie wirtschaftlich vermarktet und strategisch gemanagt werden."
+      id: "kommunikation",
+      label: "Kommunikation",
+      text: "Es macht mir Freude, Inhalte für andere verständlich aufzubereiten und Geschichten zu erzählen."
     },
     {
-      id: "q2",
-      cat: "Organisation & Projektmanagement",
-      text: "Es macht mir Spaß, komplexe Aufgaben zu organisieren und Projekte von der Idee bis zur Umsetzung zu planen."
+      id: "wirtschaft",
+      label: "Wirtschaftliches Denken",
+      text: "Ich interessiere mich dafür, wie Unternehmen und Märkte funktionieren — Zahlen und Kennzahlen schrecken mich nicht ab."
     },
     {
-      id: "q3",
-      cat: "Teamfähigkeit",
-      text: "Ich arbeite gerne mit anderen zusammen und bin bereit, mich aktiv in Gruppenprojekte einzubringen."
+      id: "technik",
+      label: "Affinität zu Medientechnik",
+      text: "Neue digitale Werkzeuge — von Web bis Video, von Daten-Tools bis KI — probiere ich gerne aus."
     },
     {
-      id: "q4",
-      cat: "Technik & IT",
-      text: "Ich habe ein grundlegendes technisches Verständnis und scheue mich nicht vor Fächern wie Medientechnik oder Wirtschaftsinformatik."
+      id: "kreativitaet",
+      label: "Gestaltung & Kreativität",
+      text: "Ich entwickle gerne eigene Ideen für Inhalte, Kampagnen oder visuelle Konzepte."
     },
     {
-      id: "q5",
-      cat: "Analytisches Denken (Zahlen & Recht)",
-      text: "Ich bin bereit, mich neben kreativen Aufgaben auch mit mathematisch-statistischen Grundlagen und rechtlichen Rahmenbedingungen (z. B. Urheberrecht) zu beschäftigen."
+      id: "analyse",
+      label: "Analytisches Arbeiten",
+      text: "Ich finde es spannend, Zusammenhänge zu erkennen, Daten auszuwerten und Entscheidungen zu begründen."
     },
     {
-      id: "q6",
-      cat: "Kommunikation & Journalismus",
-      text: "Ich bin kommunikationsstark und interessiere mich dafür, wie zielgruppenorientierte Inhalte (z. B. für PR oder Journalismus) erstellt werden."
+      id: "projekt",
+      label: "Projekt- & Teamarbeit",
+      text: "Ich arbeite gerne im Team an Projekten, übernehme Verantwortung und treibe Dinge voran."
     },
     {
-      id: "q7",
-      cat: "Internationalität & Sprache",
-      text: "Ich bin offen für internationale Perspektiven und traue mir zu, Lehrinhalte in englischer Sprache zu bearbeiten."
+      id: "interdisziplinaer",
+      label: "Interdisziplinarität",
+      text: "Es reizt mich, an der Schnittstelle mehrerer Fachgebiete zu arbeiten, statt mich auf einen engen Bereich zu beschränken."
     }
   ];
 
@@ -53,218 +83,221 @@
     "Trifft voll und ganz zu"
   ];
 
-  // ---- Auswertungsstufen (Score max = 35) ----
   const TIERS = [
     {
       min: 30,
-      headline: "Sehr gutes Match — der BMM passt hervorragend zu dir.",
-      text: "Deine Antworten zeigen ein klares Profil aus Kreativität, betriebswirtschaftlichem Interesse, Team- und Projektorientierung sowie Offenheit für Technik und Internationalität. Genau diese Mischung legt der Bachelor Medienmanagement an."
+      title: "Sehr gutes Match",
+      text:
+        "Ihr Profil passt ausgezeichnet zum Bachelor Medienmanagement. " +
+        "Sie bringen die Mischung aus kommunikativem, wirtschaftlichem und " +
+        "technischem Interesse mit, die diesen Studiengang ausmacht. " +
+        "Eine Bewerbung lohnt sich auf jeden Fall."
     },
     {
       min: 23,
-      headline: "Gutes Match — der Studiengang sollte dir Spaß machen.",
-      text: "Deine Stärken decken sich gut mit dem Profil des BMM. Einzelne Bereiche kannst du im Studium gezielt ausbauen — sei es Medientechnik, statistische Methodik oder internationale Perspektive. Schau dir die Schwerpunkte an, die zu deinen stärksten Dimensionen passen."
+      title: "Gutes Match",
+      text:
+        "Ihr Profil passt gut zum Studiengang. In einigen Dimensionen sind " +
+        "Sie besonders stark, andere können Sie im Studium gezielt aufbauen — " +
+        "genau dafür ist ein Bachelor da. Eine Bewerbung ist sinnvoll."
     },
     {
       min: 16,
-      headline: "Bedingt geeignet — schau noch genauer hin.",
-      text: "In einigen Dimensionen passt dein Profil zum Studiengang, in anderen weniger. Das ist kein Ausschlusskriterium — überlege, in welchen Bereichen du wachsen möchtest und wie wichtig dir die schwächer bewerteten Aspekte (z. B. Technik, Recht oder Englisch) im späteren Berufsalltag wären."
+      title: "Bedingt geeignet",
+      text:
+        "Sie haben Schnittmengen mit dem Studiengang, aber einige zentrale " +
+        "Aspekte (z. B. wirtschaftliches oder technisches Interesse) liegen " +
+        "Ihnen weniger. Schauen Sie sich Schwerpunkte und Modulhandbuch " +
+        "genau an oder lassen Sie sich beraten."
     },
     {
       min: 0,
-      headline: "Vermutlich kein optimales Match.",
-      text: "Deine Antworten weichen in mehreren zentralen Dimensionen vom Profil des BMM ab. Das heißt nicht, dass das Studium nicht möglich ist — aber andere Studiengänge der THWS Business School könnten besser zu dir passen. Sprich gern mit der Studienberatung."
+      title: "Vermutlich kein optimales Match",
+      text:
+        "Auf Basis Ihrer Antworten scheint der Studiengang nicht ideal zu Ihrem " +
+        "Profil zu passen. Das heißt nicht, dass Sie ungeeignet sind — aber andere " +
+        "Studiengänge könnten besser zu Ihren Interessen passen. Eine persönliche " +
+        "Beratung kann helfen, das einzuordnen."
     }
   ];
 
-  // ---- DOM Refs ----
-  const $questions     = document.getElementById("questions");
-  const $progressFill  = document.getElementById("progressFill");
-  const $progressCount = document.getElementById("progressCount");
-  const $progressScore = document.getElementById("progressScore");
-  const $evalBtn       = document.getElementById("evalBtn");
-  const $resetBtn      = document.getElementById("resetBtn");
-  const $form          = document.getElementById("quizForm");
-  const $result        = document.getElementById("result");
-  const $resultScore   = document.getElementById("resultScore");
-  const $resultHead    = document.getElementById("resultHeadline");
-  const $resultText    = document.getElementById("resultText");
-  const $dimList       = document.getElementById("dimList");
-  const $restartBtn    = document.getElementById("restartBtn");
+  // ----------------------------------------------------------------
+  // 3) DOM-Elemente
+  // ----------------------------------------------------------------
+  const $questions  = document.getElementById("quiz-questions");
+  const $count      = document.getElementById("quiz-count");
+  const $total      = document.getElementById("quiz-total");
+  const $progress   = document.getElementById("quiz-progress-fill");
+  const $form       = document.getElementById("quiz");
+  const $evalBtn    = document.getElementById("quiz-evaluate");
+  const $resetBtn   = document.getElementById("quiz-reset");
+  const $restartBtn = document.getElementById("quiz-restart");
+  const $result     = document.getElementById("quiz-result");
+  const $resultPts  = document.getElementById("result-points");
+  const $resultTtl  = document.getElementById("result-title");
+  const $resultTxt  = document.getElementById("result-text");
+  const $breakdown  = document.getElementById("result-breakdown");
 
-  // ---- State ----
-  const state = QUESTIONS.map(q => ({ id: q.id, value: 3, touched: false }));
+  if (!$questions) return;
 
-  // ---- Render Fragen ----
+  // ----------------------------------------------------------------
+  // 4) Fragen rendern
+  // ----------------------------------------------------------------
   function renderQuestions() {
-    const frag = document.createDocumentFragment();
-
-    QUESTIONS.forEach((q, idx) => {
-      const wrap = document.createElement("div");
-      wrap.className = "q";
-      wrap.dataset.id = q.id;
-
-      wrap.innerHTML = `
-        <div class="q__num">0${idx + 1}</div>
-        <div class="q__body">
-          <span class="q__cat">${q.cat}</span>
-          <p class="q__text">${q.text}</p>
-
-          <div class="q__slider-wrap">
-            <div class="q__slider">
-              <div class="q__track" aria-hidden="true"></div>
-              <div class="q__track-fill" aria-hidden="true"></div>
-              <div class="q__ticks" aria-hidden="true">
-                <span></span><span></span><span></span><span></span><span></span>
-              </div>
-              <input
-                class="q__range"
-                type="range"
-                min="1" max="5" step="1" value="3"
-                id="${q.id}"
-                aria-label="${q.cat}: ${q.text.replace(/"/g, "'")}"
-                aria-valuemin="1"
-                aria-valuemax="5"
-                aria-valuenow="3"
-                aria-valuetext="${LIKERT_LABELS[2]}"
-              />
-            </div>
-            <div class="q__legend">
-              <span>1 — Trifft gar nicht zu</span>
-              <span>5 — Trifft voll und ganz zu</span>
-            </div>
-            <div class="q__value" aria-live="polite">
-              <strong>3</strong>
-              <span>${LIKERT_LABELS[2]}</span>
-            </div>
+    $questions.innerHTML = QUESTIONS.map((q, idx) => `
+      <div class="q" data-touched="false" data-id="${q.id}">
+        <div class="q__head">
+          <span class="q__num">Frage ${idx + 1} / ${QUESTIONS.length}</span>
+        </div>
+        <p class="q__text">${q.text}</p>
+        <div class="q__slider-wrap">
+          <input
+            type="range"
+            class="q__slider"
+            min="1" max="5" step="1" value="3"
+            data-id="${q.id}"
+            aria-label="${q.text}"
+          />
+          <div class="q__scale">
+            <span>1 · trifft gar nicht zu</span>
+            <span>5 · trifft voll und ganz zu</span>
+          </div>
+          <div class="q__value">
+            <span class="q__value-num" data-value-for="${q.id}">–</span>
+            <span class="q__value-label" data-label-for="${q.id}">noch nicht beantwortet</span>
           </div>
         </div>
-      `;
-      frag.appendChild(wrap);
-    });
-
-    $questions.appendChild(frag);
+      </div>
+    `).join("");
+    $total.textContent = QUESTIONS.length;
   }
 
-  // ---- Slider-Bindings ----
+  // ----------------------------------------------------------------
+  // 5) Slider verkabeln
+  // ----------------------------------------------------------------
   function bindSliders() {
-    document.querySelectorAll(".q").forEach((qEl, idx) => {
-      const range    = qEl.querySelector(".q__range");
-      const fill     = qEl.querySelector(".q__track-fill");
-      const valueChip= qEl.querySelector(".q__value");
-
-      const update = (markTouched) => {
-        const val = Number(range.value);
-        const pct = ((val - 1) / 4) * 100;
-
-        fill.style.width = pct + "%";
-        valueChip.querySelector("strong").textContent = val;
-        valueChip.querySelector("span").textContent   = LIKERT_LABELS[val - 1];
-
-        range.setAttribute("aria-valuenow", val);
-        range.setAttribute("aria-valuetext", LIKERT_LABELS[val - 1]);
-
-        state[idx].value = val;
-        if (markTouched) {
-          state[idx].touched = true;
-          qEl.classList.add("is-touched");
+    $questions.querySelectorAll(".q__slider").forEach(slider => {
+      slider.addEventListener("input", () => onSliderChange(slider));
+      slider.addEventListener("pointerdown", () => markTouched(slider));
+      slider.addEventListener("keydown", e => {
+        if (["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End"].includes(e.key)) {
+          markTouched(slider);
         }
-        updateProgress();
-      };
-
-      range.addEventListener("input",  () => update(true));
-      range.addEventListener("change", () => update(true));
-      update(false);
+      });
     });
   }
 
-  // ---- Progress + Live Score ----
+  function markTouched(slider) {
+    const wrap = slider.closest(".q");
+    wrap.dataset.touched = "true";
+    onSliderChange(slider);
+  }
+
+  function onSliderChange(slider) {
+    const id = slider.dataset.id;
+    const val = parseInt(slider.value, 10);
+    const numEl = $questions.querySelector(`[data-value-for="${id}"]`);
+    const labelEl = $questions.querySelector(`[data-label-for="${id}"]`);
+    if (numEl) numEl.textContent = val;
+    if (labelEl) labelEl.textContent = LIKERT_LABELS[val - 1];
+    updateProgress();
+  }
+
+  // ----------------------------------------------------------------
+  // 6) Progress-Update
+  // ----------------------------------------------------------------
   function updateProgress() {
-    const touched = state.filter(s => s.touched).length;
-    const score   = state.reduce((sum, s) => sum + (s.touched ? s.value : 0), 0);
-    const max     = QUESTIONS.length * 5;
-
-    $progressCount.textContent = `${touched}\u00A0/\u00A0${QUESTIONS.length} beantwortet`;
-    $progressScore.textContent = `Score ${score}\u00A0/\u00A0${max}`;
-    $progressFill.style.width  = (touched / QUESTIONS.length * 100) + "%";
-
-    $evalBtn.disabled = touched < QUESTIONS.length;
-    $evalBtn.style.opacity = $evalBtn.disabled ? "0.4" : "1";
-    $evalBtn.style.cursor  = $evalBtn.disabled ? "not-allowed" : "pointer";
+    const touched = $questions.querySelectorAll('.q[data-touched="true"]').length;
+    const total = QUESTIONS.length;
+    $count.textContent = touched;
+    $progress.style.width = (touched / total * 100) + "%";
+    $evalBtn.disabled = touched < total;
   }
 
-  // ---- Auswertung ----
+  // ----------------------------------------------------------------
+  // 7) Auswertung
+  // ----------------------------------------------------------------
+  function getAnswers() {
+    return QUESTIONS.map(q => {
+      const slider = $questions.querySelector(`input[data-id="${q.id}"]`);
+      return {
+        id: q.id,
+        label: q.label,
+        value: parseInt(slider.value, 10)
+      };
+    });
+  }
+
+  function getTier(score) {
+    return TIERS.find(t => score >= t.min);
+  }
+
   function evaluate() {
-    state.forEach((s, i) => {
-      if (!s.touched) {
-        s.touched = true;
-        document.querySelectorAll(".q")[i].classList.add("is-touched");
-      }
-    });
+    const answers = getAnswers();
+    const total = answers.reduce((s, a) => s + a.value, 0);
+    const tier = getTier(total);
 
-    const total = state.reduce((sum, s) => sum + s.value, 0);
-    const tier  = TIERS.find(t => total >= t.min);
+    $resultPts.textContent = total;
+    $resultTtl.textContent = tier.title;
+    $resultTxt.textContent = tier.text;
 
-    $resultScore.textContent = total;
-    $resultHead.textContent  = tier.headline;
-    $resultText.textContent  = tier.text;
-
-    // Breakdown nach Dimensionen
-    $dimList.innerHTML = "";
-    QUESTIONS.forEach((q, i) => {
-      const v   = state[i].value;
-      const pct = (v / 5) * 100;
-      const li  = document.createElement("li");
-      li.className = "dim-row";
-      li.dataset.strong = v >= 4 ? "true" : "false";
-      li.innerHTML = `
-        <span class="dim-row__name">${q.cat}</span>
-        <span class="dim-row__bar"><span style="width:${pct}%"></span></span>
-        <span class="dim-row__val">${v}<span style="opacity:.5;font-weight:300">/5</span></span>
-      `;
-      $dimList.appendChild(li);
-    });
+    $breakdown.innerHTML = answers.map(a => `
+      <div class="bk ${a.value >= 4 ? "bk--strong" : ""}">
+        <div class="bk__label">${a.label}</div>
+        <div class="bk__value">${a.value} / 5</div>
+        <div class="bk__bar">
+          <div class="bk__bar-fill" style="width: ${(a.value / 5) * 100}%"></div>
+        </div>
+      </div>
+    `).join("");
 
     $result.hidden = false;
+
     requestAnimationFrame(() => {
       $result.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   }
 
-  // ---- Reset ----
+  // ----------------------------------------------------------------
+  // 8) Reset
+  // ----------------------------------------------------------------
   function resetQuiz() {
-    state.forEach((s, i) => {
-      s.value = 3; s.touched = false;
-      const qEl = document.querySelectorAll(".q")[i];
-      qEl.classList.remove("is-touched");
-      const range = qEl.querySelector(".q__range");
-      range.value = 3;
-      qEl.querySelector(".q__track-fill").style.width = "50%";
-      qEl.querySelector(".q__value strong").textContent = "3";
-      qEl.querySelector(".q__value span").textContent   = LIKERT_LABELS[2];
+    $questions.querySelectorAll(".q").forEach(q => {
+      q.dataset.touched = "false";
+    });
+    $questions.querySelectorAll(".q__slider").forEach(s => {
+      s.value = 3;
+    });
+    $questions.querySelectorAll("[data-value-for]").forEach(el => {
+      el.textContent = "–";
+    });
+    $questions.querySelectorAll("[data-label-for]").forEach(el => {
+      el.textContent = "noch nicht beantwortet";
     });
     $result.hidden = true;
     updateProgress();
     document.getElementById("eignungstest").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  // ---- Init ----
+  // ----------------------------------------------------------------
+  // 9) Init
+  // ----------------------------------------------------------------
   function init() {
     renderQuestions();
     bindSliders();
     updateProgress();
 
-    $evalBtn.addEventListener("click", evaluate);
-    $resetBtn.addEventListener("click", (e) => {
+    $form.addEventListener("submit", e => {
+      e.preventDefault();
+      if (!$evalBtn.disabled) evaluate();
+    });
+    $resetBtn.addEventListener("click", e => {
       e.preventDefault();
       resetQuiz();
     });
-    $restartBtn.addEventListener("click", resetQuiz);
-
-    $form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      evaluate();
-    });
+    if ($restartBtn) {
+      $restartBtn.addEventListener("click", resetQuiz);
+    }
   }
 
   if (document.readyState === "loading") {
